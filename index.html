@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="My Salary" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>My Salary — Attendance, EPF &amp; ESI Tracker</title>
+  <style>
+    :root {
+      --bg-950: #070b14;
+      --bg-900: #0b0f19;
+      --bg-850: #101625;
+      --bg-800: #151d30;
+      --bg-700: #1e2942;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-text: #6ee7b7;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-text: #fcd34d;
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --rose-text: #fda4af;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --indigo-text: #a5b4fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-950);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    .hidden { display: none !important; }
+
+    /* Shell */
+    .app-shell {
+      max-width: 512px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-900);
+      border-left: 1px solid rgba(30, 41, 59, 0.6);
+      border-right: 1px solid rgba(30, 41, 59, 0.6);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 92px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(6, 78, 59, 0.55);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: rgba(52, 211, 153, 0.92);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .month-picker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-800);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      border-radius: 12px;
+      padding: 4px 6px;
+    }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { background: rgba(51, 65, 85, 0.8); }
+    .month-label {
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 72px;
+      text-align: center;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* Main */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-850);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .hero-card {
+      background: linear-gradient(145deg, #151d30 0%, #151d30 58%, rgba(6, 78, 59, 0.42) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.72);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .hero-amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+    .badge-rate {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .hero-cycle {
+      margin: 4px 0 0;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: rgba(11, 15, 25, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .stat-label {
+      margin: 0;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .stat-val {
+      margin: 3px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .text-emerald { color: #34d399; }
+    .text-indigo { color: #818cf8; }
+    .text-rose { color: #fb7185; }
+    .text-amber { color: #fcd34d; }
+    .text-white { color: #fff; }
+    .text-soft { color: var(--text-soft); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Selective Toggles Strip */
+    .quick-toggles {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(51, 65, 85, 0.55);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toggle-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-900);
+      color: var(--text-muted);
+      transition: all 0.16s ease;
+    }
+    .pill-btn .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+    .pill-btn.on {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald-text);
+    }
+    .pill-btn.on .dot { background: #34d399; }
+    .pill-btn.warn {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--amber-text);
+    }
+    .pill-btn.warn .dot { background: #fbbf24; }
+    .quick-ded-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .notice-banner {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--amber-text);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    /* Quick Actions */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--emerald-dark);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(6, 78, 59, 0.45);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-secondary {
+      background: var(--bg-800);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-danger-outline {
+      background: var(--bg-800);
+      color: var(--text-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-danger-outline:active { background: rgba(136, 19, 55, 0.55); border-color: var(--rose); }
+
+    /* Calendar */
+    .cal-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .cal-hint { font-size: 11px; color: var(--text-muted); }
+    .weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .weekdays { margin: 12px 0 8px; text-align: center; }
+    .weekdays div { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .weekdays div:first-child { color: rgba(251, 113, 133, 0.9); }
+
+    .cal-spacer { height: 48px; }
+    .cal-day {
+      height: 48px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.88);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 2px;
+      transition: transform 0.1s ease;
+    }
+    .cal-day:active { transform: scale(0.93); }
+    .cal-day.sunday { background: rgba(11, 15, 25, 0.5); color: rgba(253, 164, 175, 0.85); }
+    .cal-day.present { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.65); color: #d1fae5; }
+    .cal-day.half { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.65); color: #fef3c7; }
+    .cal-day.absent { background: rgba(244, 63, 94, 0.22); border-color: rgba(244, 63, 94, 0.65); color: #ffe4e6; }
+    .cal-day.today { box-shadow: 0 0 0 2px #818cf8; }
+    .day-num { font-size: 12px; font-weight: 700; line-height: 1; }
+    .day-badges { display: flex; align-items: center; gap: 2px; }
+    .tag-p { font-size: 9px; font-weight: 800; color: #6ee7b7; line-height: 1; }
+    .tag-h { font-size: 9px; font-weight: 800; color: #fcd34d; line-height: 1; }
+    .tag-a { font-size: 9px; font-weight: 800; color: #fda4af; line-height: 1; }
+    .tag-ot { font-size: 8px; font-weight: 800; padding: 1px 3px; border-radius: 4px; background: rgba(99, 102, 241, 0.45); color: #e0e7ff; line-height: 1; }
+
+    .cal-legend {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .legend-items { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+    /* Payslip */
+    .slip-section-title {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .slip-list { display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+    .slip-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .slip-sub { display: block; font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+    .slip-total {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .net-box {
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .net-box-amt { font-size: 24px; font-weight: 800; color: #34d399; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .info-box {
+      background: rgba(11, 15, 25, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .rules-card {
+      background: rgba(49, 46, 129, 0.22);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      border-radius: 18px;
+      padding: 15px;
+    }
+    .rules-list {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Settings Form */
+    .form-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-bar { width: 5px; height: 16px; border-radius: 4px; background: var(--emerald); }
+    .title-bar.indigo { background: var(--indigo); }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 6px; }
+    .text-input {
+      width: 100%;
+      background: var(--bg-900);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--emerald); }
+    .chip-row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .chip-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-900);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip-btn.active-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-text);
+    }
+    .chip-btn.active-indigo {
+      background: var(--indigo-soft);
+      border-color: #818cf8;
+      color: #e0e7ff;
+    }
+    .opt-card-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-900);
+      color: var(--text-muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .opt-card-btn.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+    .new-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.25);
+      color: var(--emerald-text);
+    }
+
+    /* Switch Toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 2px;
+      top: 2px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s ease;
+    }
+    .switch input:checked + .slider { background: var(--emerald); }
+    .switch.amber input:checked + .slider { background: var(--amber); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .divider-top { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 512px;
+      background: rgba(11, 15, 25, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 7px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-btn.active {
+      background: var(--emerald-soft);
+      color: #34d399;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 520px) {
+      .modal-overlay { align-items: center; padding: 16px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 512px;
+      background: var(--bg-850);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55);
+    }
+    @media (min-width: 520px) {
+      .modal-sheet { border-radius: 18px; }
+    }
+    .status-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-900);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .status-btn .sdot { width: 9px; height: 9px; border-radius: 50%; }
+    .status-btn.active-present { background: rgba(16, 185, 129, 0.22); border-color: #34d399; color: #d1fae5; }
+    .status-btn.active-half { background: rgba(245, 158, 11, 0.22); border-color: #fbbf24; color: #fef3c7; }
+    .status-btn.active-absent { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; color: #ffe4e6; }
+    .status-btn.active-none { background: #334155; border-color: #94a3b8; color: #fff; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">My Salary</h1>
+          <p class="brand-sub">2026 EPF &amp; ESI Rules</p>
+        </div>
+      </div>
+
+      <div class="month-picker">
+        <button id="prevMonthBtn" type="button" class="icon-btn" aria-label="Previous Month">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <span id="currentMonthLabel" class="month-label">Dec 2026</span>
+        <button id="nextMonthBtn" type="button" class="icon-btn" aria-label="Next Month">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- TAB 1: CALENDAR -->
+      <section id="view-calendar" class="tab-view">
+        <div class="hero-card">
+          <div class="row-top">
+            <div>
+              <p class="eyebrow">Net In-Hand Salary</p>
+              <div id="heroNetSalary" class="hero-amount">₹0</div>
+            </div>
+            <div>
+              <span id="heroBaseRateBadge" class="badge-rate">₹692/day</span>
+              <p id="heroCycleLabel" class="hero-cycle">26-day cycle</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <p class="stat-label">Present Days</p>
+              <p id="statPresentDays" class="stat-val text-emerald">0</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-label">OT Hours</p>
+              <p id="statOtHours" class="stat-val text-indigo">0 hrs</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-label">Gross Earned</p>
+              <p id="statGrossSalary" class="stat-val text-white">₹0</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-label">Deductions</p>
+              <p id="statTotalDeductions" class="stat-val text-rose">-₹0</p>
+            </div>
+          </div>
+
+          <div class="quick-toggles">
+            <div class="toggle-pills">
+              <button id="quickToggleEpf" type="button" class="pill-btn on">
+                <span class="dot"></span>
+                <span id="quickEpfText">EPF ON</span>
+              </button>
+              <button id="quickToggleEsi" type="button" class="pill-btn on">
+                <span class="dot"></span>
+                <span id="quickEsiText">ESI ON</span>
+              </button>
+            </div>
+            <span id="quickDeductionBreakdown" class="quick-ded-text">EPF ₹0 • ESI ₹0</span>
+          </div>
+          <div id="esiNoticeBanner" class="notice-banner hidden"></div>
+        </div>
+
+        <div class="actions-grid">
+          <button id="btnMarkToday" type="button" class="btn-primary">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Today
+          </button>
+          <button id="btnAutoFill" type="button" class="btn-secondary">
+            <svg width="14" height="14" fill="none" stroke="#818cf8" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Fill Mon–Sat
+          </button>
+          <button id="btnClearMonth" type="button" class="btn-danger-outline">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Clear
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h2 class="cal-title">Attendance Calendar</h2>
+            <span class="cal-hint">Tap any date</span>
+          </div>
+          <div class="weekdays">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="calendarGrid" class="cal-grid"></div>
+          <div class="cal-legend">
+            <div class="legend-items">
+              <span><i class="legend-dot" style="background:#10b981;"></i>Present</span>
+              <span><i class="legend-dot" style="background:#fbbf24;"></i>Half</span>
+              <span><i class="legend-dot" style="background:#f43f5e;"></i>Absent</span>
+              <span><i class="tag-ot" style="margin-right:4px;">OT</i>Overtime</span>
+            </div>
+            <span id="calendarCounts" style="font-weight:700;color:#cbd5e1;">P:0 H:0 A:0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PAYSLIP -->
+      <section id="view-payslip" class="tab-view hidden">
+        <div class="card stack">
+          <div class="row-between" style="border-bottom:1px solid var(--border);padding-bottom:12px;">
+            <div>
+              <h2 class="cal-title" style="font-size:16px;">Monthly Salary Slip</h2>
+              <p id="slipMonthSubtitle" class="cal-hint" style="margin:2px 0 0;">December 2026</p>
+            </div>
+            <span class="badge-rate">My Salary</span>
+          </div>
+
+          <div>
+            <p class="slip-section-title text-emerald">Earnings</p>
+            <div class="slip-list">
+              <div class="slip-row">
+                <span class="text-soft">Base Salary (<span id="slipPresentText">0</span> / <span id="slipCycleText">26</span> d)</span>
+                <span id="slipEarnedBase" style="font-weight:700;">₹0</span>
+              </div>
+              <div class="slip-row">
+                <span class="text-soft">Overtime (<span id="slipOtHrsText">0</span>h × <span id="slipOtRateText">₹0</span>)</span>
+                <span id="slipOtPay" class="text-indigo" style="font-weight:700;">₹0</span>
+              </div>
+              <div id="slipBonusRow" class="slip-row">
+                <span class="text-soft">Bonus / Allowance</span>
+                <span id="slipBonus" style="font-weight:700;">₹0</span>
+              </div>
+              <div class="slip-row slip-total">
+                <span>Gross Earnings</span>
+                <span id="slipGross">₹0</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="slip-section-title text-rose">Deductions</p>
+            <div class="slip-list">
+              <div class="slip-row">
+                <div>
+                  <span class="text-soft">Employee EPF</span>
+                  <span id="slipEpfMeta" class="slip-sub">12% (₹25,000 Cap)</span>
+                </div>
+                <span id="slipEpfAmount" class="text-rose" style="font-weight:700;">-₹0</span>
+              </div>
+              <div class="slip-row">
+                <div>
+                  <span class="text-soft">Employee ESI</span>
+                  <span id="slipEsiMeta" class="slip-sub">0.75% (Ceiling ₹21,000)</span>
+                </div>
+                <span id="slipEsiAmount" class="text-rose" style="font-weight:700;">-₹0</span>
+              </div>
+              <div id="slipCanteenRow" class="slip-row">
+                <div>
+                  <span class="text-soft">Canteen Charges</span>
+                  <span id="slipCanteenMeta" class="slip-sub">0 days × ₹0</span>
+                </div>
+                <span id="slipCanteenAmount" class="text-rose" style="font-weight:700;">-₹0</span>
+              </div>
+              <div class="slip-row slip-total">
+                <span>Total Deductions</span>
+                <span id="slipTotalDeductions" class="text-rose">-₹0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="net-box">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--emerald-text);">Net In-Hand Salary</div>
+              <div style="font-size:11px;color:var(--text-muted);">After selected deductions</div>
+            </div>
+            <div id="slipNetSalary" class="net-box-amt">₹0</div>
+          </div>
+
+          <div class="grid-2">
+            <button id="btnCopySummary" type="button" class="btn-secondary">Copy Summary</button>
+            <button id="btnWhatsappShare" type="button" class="btn-primary">WhatsApp Share</button>
+          </div>
+          <p style="margin:2px 0 0;text-align:center;font-size:10px;color:#64748b;">My Salary &bull; Developed by Nishant</p>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h3 class="eyebrow" style="color:var(--text-soft);">Employer Contribution (Company Share)</h3>
+            <span style="font-size:10px;padding:2px 8px;border-radius:999px;background:var(--bg-800);color:var(--text-muted);">Info Only</span>
+          </div>
+          <p style="margin:0;font-size:11px;color:var(--text-muted);">Ye aapki in-hand salary se nahi katta, company alag se jama karti hai:</p>
+          <div class="grid-2" style="margin-top:4px;">
+            <div class="info-box"><span class="stat-label">Employer EPF (3.67%)</span><div id="infoEmpEpf" class="stat-val">₹0</div></div>
+            <div class="info-box"><span class="stat-label">Employer EPS (8.33%)</span><div id="infoEmpEps" class="stat-val">₹0</div></div>
+            <div class="info-box"><span class="stat-label">Employer EDLI (0.50%)</span><div id="infoEmpEdli" class="stat-val">₹0</div></div>
+            <div class="info-box"><span class="stat-label">Employer ESI (3.25%)</span><div id="infoEmpEsi" class="stat-val">₹0</div></div>
+          </div>
+        </div>
+
+        <div class="rules-card">
+          <h3 class="eyebrow" style="color:#a5b4fc;">New Govt Rules (2026) Applied</h3>
+          <ul class="rules-list">
+            <li><strong style="color:#fff;">EPF Wage Ceiling ₹25,000:</strong> 17 Sep 2026 (S.O. 5109(E)) se statutory PF limit ₹15,000 se badhkar <strong class="text-emerald">₹25,000/mo</strong> ho gayi hai. Employee share 12% (max ₹3,000). OT aur bonus EPF mein nahi judta.</li>
+            <li><strong style="color:#fff;">ESI Ceiling ₹21,000 (PwD ₹25,000):</strong> 21 Nov 2026 (S.O. 6339(E)) rules ke mutabik Employee share <strong class="text-emerald">0.75%</strong> aur Employer 3.25% hai, next rupee par round up.</li>
+            <li><strong style="color:#fff;">ESI OT Rule:</strong> Ceiling check mein OT count nahi hota, par eligible hone par ESI Base + OT dono par katta hai.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section id="view-settings" class="tab-view hidden">
+        <div class="card stack">
+          <h2 class="form-title"><span class="title-bar"></span>Salary &amp; Duty Settings</h2>
+
+          <div>
+            <label for="inputMonthlySalary" class="field-label">Monthly Basic / Gross Salary (₹)</label>
+            <input id="inputMonthlySalary" type="number" min="0" step="100" class="text-input" placeholder="18000" />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="inputWorkingDays" class="field-label">Working Days / Mo</label>
+              <div class="chip-row">
+                <button type="button" data-wdays="26" class="wdays-chip chip-btn">26 Days</button>
+                <button type="button" data-wdays="30" class="wdays-chip chip-btn">30 Days</button>
+              </div>
+              <input id="inputWorkingDays" type="number" min="1" max="31" class="text-input" />
+            </div>
+            <div>
+              <label for="inputShiftHours" class="field-label">Shift Hours / Day</label>
+              <input id="inputShiftHours" type="number" min="1" max="24" class="text-input" style="margin-top:34px;" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Overtime (OT) Rate Rule</label>
+            <div class="chip-row">
+              <button type="button" data-otmode="2x" class="otmode-btn chip-btn">2x Double</button>
+              <button type="button" data-otmode="1x" class="otmode-btn chip-btn">1x Single</button>
+              <button type="button" data-otmode="custom" class="otmode-btn chip-btn">Custom</button>
+            </div>
+            <div id="customOtRateWrap" class="hidden" style="margin-top:6px;">
+              <input id="inputCustomOtRate" type="number" min="0" step="1" class="text-input" placeholder="₹ per OT hour" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="inputBonus" class="field-label">Monthly Bonus (₹)</label>
+              <input id="inputBonus" type="number" min="0" step="50" class="text-input" placeholder="0" />
+            </div>
+            <div>
+              <label for="inputCanteen" class="field-label">Canteen (₹/Day)</label>
+              <input id="inputCanteen" type="number" min="0" step="5" class="text-input" placeholder="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- EPF Config -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <h2 class="cal-title">EPF Deduction (Selective)</h2>
+              <p class="cal-hint" style="margin:2px 0 0;">New 2026 Govt Cap: ₹25,000/month</p>
+            </div>
+            <label class="switch"><input id="toggleEpf" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div id="epfConfigPanel" class="stack-sm divider-top">
+            <label class="field-label" style="margin-bottom:2px;">EPF Wage Limit Mode</label>
+            <button type="button" data-epfcap="25000" class="epfcap-btn opt-card-btn">
+              <span><strong>New Govt Cap — ₹25,000/mo</strong><br/><span style="font-size:10px;opacity:0.8;">Effective 17 Sep 2026 (Max ₹3,000)</span></span>
+              <span class="new-tag">NEW</span>
+            </button>
+            <button type="button" data-epfcap="actual" class="epfcap-btn opt-card-btn">
+              <span><strong>Full Actual Earned Basic</strong><br/><span style="font-size:10px;opacity:0.8;">No statutory ceiling cap</span></span>
+            </button>
+            <button type="button" data-epfcap="15000" class="epfcap-btn opt-card-btn">
+              <span><strong>Old Legacy Cap — ₹15,000/mo</strong><br/><span style="font-size:10px;opacity:0.8;">Pre-Sep 2026 limit (Max ₹1,800)</span></span>
+            </button>
+            <div style="margin-top:4px;">
+              <label for="inputEpfRate" class="field-label">Employee EPF Rate (%)</label>
+              <input id="inputEpfRate" type="number" min="0" max="100" step="0.1" class="text-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ESI Config -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <h2 class="cal-title">ESI Deduction (Selective)</h2>
+              <p class="cal-hint" style="margin:2px 0 0;">2026 Rule: 0.75% up to ₹21,000</p>
+            </div>
+            <label class="switch"><input id="toggleEsi" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div id="esiConfigPanel" class="stack-sm divider-top">
+            <label class="field-label" style="margin-bottom:2px;">ESI Wage Ceiling Category</label>
+            <div class="grid-2">
+              <button type="button" data-esicat="general" class="esicat-btn chip-btn">General (≤ ₹21,000)</button>
+              <button type="button" data-esicat="pwd" class="esicat-btn chip-btn">PwD (≤ ₹25,000)</button>
+            </div>
+            <div class="info-box row-between" style="margin-top:4px;">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:#e2e8f0;">Force Apply ESI</div>
+                <div style="font-size:10px;color:var(--text-muted);">Mid-cycle ₹21,000 cross override</div>
+              </div>
+              <label class="switch amber"><input id="toggleEsiForce" type="checkbox" /><span class="slider"></span></label>
+            </div>
+            <div>
+              <label for="inputEsiRate" class="field-label">Employee ESI Rate (%)</label>
+              <input id="inputEsiRate" type="number" min="0" max="10" step="0.05" class="text-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup -->
+        <div class="card stack-sm">
+          <h2 class="form-title" style="margin-bottom:4px;"><span class="title-bar indigo"></span>Data Backup (JSON)</h2>
+          <p class="cal-hint" style="margin:0;">Saara data phone mein offline save rehta hai. Safe rakhne ke liye JSON backup export karein.</p>
+          <div class="grid-2" style="margin-top:4px;">
+            <button id="btnExportJson" type="button" class="btn-secondary">Export Backup</button>
+            <label for="inputImportJson" class="btn-secondary" style="cursor:pointer;">
+              Import Backup
+              <input id="inputImportJson" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+      <footer style="text-align:center;padding:8px 0 4px;font-size:11px;color:#64748b;letter-spacing:0.02em;">
+        Developed by <strong style="color:#94a3b8;font-weight:600;">Nishant</strong>
+      </footer>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" data-tab="calendar" class="nav-btn active">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>Calendar</span>
+      </button>
+      <button type="button" data-tab="payslip" class="nav-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>Payslip</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Day Modal -->
+  <div id="dayModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <div>
+          <h3 id="modalDateTitle" style="margin:0;font-size:16px;font-weight:700;color:#fff;">27 Dec 2026</h3>
+          <p class="cal-hint" style="margin:2px 0 0;">Mark duty status &amp; overtime</p>
+        </div>
+        <button id="btnCloseDayModal" type="button" class="icon-btn" style="background:var(--bg-800);border-radius:50%;width:32px;height:32px;" aria-label="Close">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <button type="button" data-status="present" class="status-btn"><span class="sdot" style="background:#34d399;"></span>Present</button>
+        <button type="button" data-status="half" class="status-btn"><span class="sdot" style="background:#fbbf24;"></span>Half-Day</button>
+        <button type="button" data-status="absent" class="status-btn"><span class="sdot" style="background:#fb7185;"></span>Absent</button>
+        <button type="button" data-status="none" class="status-btn"><span class="sdot" style="background:#64748b;"></span>Off / Clear</button>
+      </div>
+
+      <div>
+        <div class="row-between" style="margin-bottom:6px;">
+          <label for="modalOtInput" class="field-label" style="margin:0;">Overtime (OT) Hours</label>
+          <span id="modalOtRateHint" style="font-size:11px;color:#a5b4fc;font-weight:600;">₹0/hr</span>
+        </div>
+        <div class="chip-row">
+          <button type="button" data-otchip="0" class="ot-chip chip-btn">0h</button>
+          <button type="button" data-otchip="2" class="ot-chip chip-btn">2h</button>
+          <button type="button" data-otchip="4" class="ot-chip chip-btn">4h</button>
+          <button type="button" data-otchip="6" class="ot-chip chip-btn">6h</button>
+          <button type="button" data-otchip="8" class="ot-chip chip-btn">8h</button>
+        </div>
+        <input id="modalOtInput" type="number" min="0" max="24" step="0.5" class="text-input" placeholder="Custom OT hours" />
+      </div>
+
+      <div>
+        <label for="modalNoteInput" class="field-label">Note (Optional)</label>
+        <input id="modalNoteInput" type="text" maxlength="60" class="text-input" placeholder="e.g. Night shift, Sunday duty..." />
+      </div>
+
+      <button id="btnSaveDay" type="button" class="btn-primary" style="width:100%;padding:12px;font-size:14px;">Save Attendance</button>
+    </div>
+  </div>
+
+  <!-- Clear Confirm Modal -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-sheet" style="max-width:360px;border-radius:18px;">
+      <div>
+        <h3 style="margin:0;font-size:16px;font-weight:700;color:#fff;">Clear Month Attendance?</h3>
+        <p id="confirmModalText" class="cal-hint" style="margin:6px 0 0;font-size:12px;">Is mahine ki saari entries delete ho jayengi.</p>
+      </div>
+      <div class="grid-2">
+        <button id="btnCancelClear" type="button" class="btn-secondary">Cancel</button>
+        <button id="btnConfirmClear" type="button" class="btn-primary" style="background:#e11d48;box-shadow:none;">Yes, Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Register Service Worker for 100% offline PWA support
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      const STORAGE_KEY = 'my_salary_app_v2_2026';
+      const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function getDefaultMonthKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      const DEFAULT_STATE = {
+        activeTab: 'calendar',
+        currentMonth: getDefaultMonthKey(),
+        settings: {
+          monthlySalary: 18000,
+          workingDays: 26,
+          shiftHours: 8,
+          otMode: '2x',
+          customOtRate: 0,
+          canteenPerDay: 0,
+          monthlyBonus: 0,
+          epfEnabled: true,
+          epfRate: 12,
+          epfCapMode: '25000',
+          esiEnabled: true,
+          esiRate: 0.75,
+          esiCategory: 'general',
+          esiForceApply: false
+        },
+        records: {}
+      };
+
+      let state = loadState();
+      let editingDay = null;
+      let modalSelectedStatus = 'present';
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            activeTab: parsed.activeTab || 'calendar',
+            currentMonth: parsed.currentMonth || getDefaultMonthKey(),
+            settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+            records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {}
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function formatINR(num) {
+        const n = Number.isFinite(num) ? Math.round(num) : 0;
+        return '₹' + n.toLocaleString('en-IN');
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      function parseMonthKey(key) {
+        const parts = String(key || getDefaultMonthKey()).split('-');
+        return {
+          year: parseInt(parts[0], 10) || 2026,
+          month: (parseInt(parts[1], 10) || 12) - 1
+        };
+      }
+
+      function getMonthRecords(monthKey) {
+        if (!state.records[monthKey]) state.records[monthKey] = {};
+        return state.records[monthKey];
+      }
+
+      function calculateMonth(monthKey) {
+        const s = state.settings;
+        const recs = getMonthRecords(monthKey);
+        const monthlySalary = Math.max(0, Number(s.monthlySalary) || 0);
+        const workingDays = Math.max(1, Number(s.workingDays) || 26);
+        const shiftHours = Math.max(1, Number(s.shiftHours) || 8);
+        const monthlyBonus = Math.max(0, Number(s.monthlyBonus) || 0);
+        const canteenPerDay = Math.max(0, Number(s.canteenPerDay) || 0);
+
+        let fullPresent = 0, halfDays = 0, absentDays = 0, totalOtHours = 0;
+        Object.keys(recs).forEach((k) => {
+          const r = recs[k];
+          if (!r) return;
+          if (r.status === 'present') fullPresent++;
+          else if (r.status === 'half') halfDays++;
+          else if (r.status === 'absent') absentDays++;
+          totalOtHours += Math.max(0, Number(r.otHours) || 0);
+        });
+
+        const effectivePresentDays = fullPresent + halfDays * 0.5;
+        const daysWorkedForCanteen = fullPresent + halfDays;
+        const perDaySalary = monthlySalary / workingDays;
+        const earnedBase = perDaySalary * effectivePresentDays;
+
+        const otHourlyRate = s.otMode === '2x'
+          ? (perDaySalary / shiftHours) * 2
+          : s.otMode === '1x'
+            ? (perDaySalary / shiftHours)
+            : Math.max(0, Number(s.customOtRate) || 0);
+
+        const totalOtPay = totalOtHours * otHourlyRate;
+        const grossEarned = earnedBase + totalOtPay + monthlyBonus;
+
+        // EPF (2026 Govt Rule: ₹25,000 ceiling w.e.f. 17 Sep 2026; OT & bonus excluded)
+        const epfRate = Math.max(0, Number(s.epfRate) || 0);
+        let epfWageBase = 0, epfDeduction = 0, empEpf = 0, empEps = 0, empEdli = 0;
+        if (s.epfEnabled && earnedBase > 0) {
+          epfWageBase = s.epfCapMode === '25000'
+            ? Math.min(earnedBase, 25000)
+            : s.epfCapMode === '15000'
+              ? Math.min(earnedBase, 15000)
+              : earnedBase;
+          epfDeduction = Math.round(epfWageBase * (epfRate / 100));
+          const statutoryCap = s.epfCapMode === '15000' ? 15000 : 25000;
+          const epsBase = Math.min(earnedBase, statutoryCap);
+          empEps = Math.round(epsBase * 0.0833);
+          empEpf = Math.max(0, Math.round(epfWageBase * 0.12) - empEps);
+          empEdli = Math.round(epsBase * 0.005);
+        }
+
+        // ESI (2026 Govt Rule: ₹21,000 General / ₹25,000 PwD; 0.75% rounded UP to next rupee)
+        const esiRate = Math.max(0, Number(s.esiRate) || 0);
+        const esiCeiling = s.esiCategory === 'pwd' ? 25000 : 21000;
+        const esiEligible = s.esiForceApply || (monthlySalary > 0 && monthlySalary <= esiCeiling);
+        const esiGrossBase = earnedBase + totalOtPay;
+        let esiDeduction = 0, empEsi = 0;
+        if (s.esiEnabled && esiEligible && esiGrossBase > 0) {
+          esiDeduction = Math.ceil(esiGrossBase * (esiRate / 100));
+          empEsi = Math.ceil(esiGrossBase * 0.0325);
+        }
+
+        const canteenDeduction = Math.round(daysWorkedForCanteen * canteenPerDay);
+        const totalDeductions = epfDeduction + esiDeduction + canteenDeduction;
+        const netSalary = Math.max(0, grossEarned - totalDeductions);
+
+        return {
+          monthlySalary, workingDays, shiftHours, perDaySalary,
+          fullPresent, halfDays, absentDays, effectivePresentDays, daysWorkedForCanteen,
+          totalOtHours, otHourlyRate, totalOtPay, monthlyBonus, grossEarned,
+          epfDeduction, empEpf, empEps, empEdli,
+          esiCeiling, esiEligible, esiDeduction, empEsi,
+          canteenDeduction, totalDeductions, netSalary
+        };
+      }
+
+      function renderAll() {
+        const calc = calculateMonth(state.currentMonth);
+        const { year, month } = parseMonthKey(state.currentMonth);
+
+        document.getElementById('currentMonthLabel').textContent = `${MONTH_SHORT[month]} ${year}`;
+        document.getElementById('heroNetSalary').textContent = formatINR(calc.netSalary);
+        document.getElementById('heroBaseRateBadge').textContent = `${formatINR(calc.perDaySalary)}/day`;
+        document.getElementById('heroCycleLabel').textContent = `${calc.workingDays}-day cycle`;
+
+        document.getElementById('statPresentDays').textContent = Number.isInteger(calc.effectivePresentDays) ? String(calc.effectivePresentDays) : calc.effectivePresentDays.toFixed(1);
+        document.getElementById('statOtHours').textContent = `${Number.isInteger(calc.totalOtHours) ? calc.totalOtHours : calc.totalOtHours.toFixed(1)} hrs`;
+        document.getElementById('statGrossSalary').textContent = formatINR(calc.grossEarned);
+        document.getElementById('statTotalDeductions').textContent = `-${formatINR(calc.totalDeductions)}`;
+
+        const qEpf = document.getElementById('quickToggleEpf');
+        qEpf.className = state.settings.epfEnabled ? 'pill-btn on' : 'pill-btn';
+        document.getElementById('quickEpfText').textContent = state.settings.epfEnabled ? 'EPF ON' : 'EPF OFF';
+
+        const qEsi = document.getElementById('quickToggleEsi');
+        if (state.settings.esiEnabled) {
+          qEsi.className = calc.esiEligible ? 'pill-btn on' : 'pill-btn warn';
+          document.getElementById('quickEsiText').textContent = calc.esiEligible ? 'ESI ON' : 'ESI N/A';
+        } else {
+          qEsi.className = 'pill-btn';
+          document.getElementById('quickEsiText').textContent = 'ESI OFF';
+        }
+
+        document.getElementById('quickDeductionBreakdown').textContent = `EPF ${formatINR(calc.epfDeduction)} • ESI ${formatINR(calc.esiDeduction)}`;
+
+        const esiNotice = document.getElementById('esiNoticeBanner');
+        if (state.settings.esiEnabled && !calc.esiEligible && calc.monthlySalary > 0) {
+          esiNotice.textContent = `Salary ${formatINR(calc.monthlySalary)} exceeds 2026 ESI ceiling (${formatINR(calc.esiCeiling)}). ESI is ₹0 (toggle Force Apply in Settings if mid-cycle).`;
+          esiNotice.classList.remove('hidden');
+        } else {
+          esiNotice.classList.add('hidden');
+        }
+
+        renderCalendar(year, month, calc);
+        renderPayslip(year, month, calc);
+        renderSettings();
+        renderTabs();
+      }
+
+      function renderCalendar(year, month, calc) {
+        const grid = document.getElementById('calendarGrid');
+        const recs = getMonthRecords(state.currentMonth);
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const now = new Date();
+        const isCurr = now.getFullYear() === year && now.getMonth() === month;
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += '<div class="cal-spacer"></div>';
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const rec = recs[d] || { status: 'none', otHours: 0 };
+          const isSun = (firstDay + d - 1) % 7 === 0;
+          const classes = ['cal-day'];
+          let badge = '';
+
+          if (rec.status === 'present') { classes.push('present'); badge = '<span class="tag-p">P</span>'; }
+          else if (rec.status === 'half') { classes.push('half'); badge = '<span class="tag-h">H</span>'; }
+          else if (rec.status === 'absent') { classes.push('absent'); badge = '<span class="tag-a">A</span>'; }
+          else if (isSun) { classes.push('sunday'); }
+
+          if (isCurr && d === now.getDate()) classes.push('today');
+          const otVal = Number(rec.otHours) || 0;
+          const otBadge = otVal > 0 ? `<span class="tag-ot">+${otVal}h</span>` : '';
+
+          html += `<button type="button" data-day="${d}" class="${classes.join(' ')}"><span class="day-num">${d}</span><span class="day-badges">${badge}${otBadge}</span></button>`;
+        }
+        grid.innerHTML = html;
+        document.getElementById('calendarCounts').textContent = `P:${calc.fullPresent} H:${calc.halfDays} A:${calc.absentDays}`;
+      }
+
+      function renderPayslip(year, month, calc) {
+        const s = state.settings;
+        document.getElementById('slipMonthSubtitle').textContent = `${MONTH_NAMES[month]} ${year}`;
+        document.getElementById('slipPresentText').textContent = Number.isInteger(calc.effectivePresentDays) ? String(calc.effectivePresentDays) : calc.effectivePresentDays.toFixed(1);
+        document.getElementById('slipCycleText').textContent = String(calc.workingDays);
+        document.getElementById('slipEarnedBase').textContent = formatINR(calc.earnedBase);
+        document.getElementById('slipOtHrsText').textContent = Number.isInteger(calc.totalOtHours) ? String(calc.totalOtHours) : calc.totalOtHours.toFixed(1);
+        document.getElementById('slipOtRateText').textContent = formatINR(calc.otHourlyRate);
+        document.getElementById('slipOtPay').textContent = formatINR(calc.totalOtPay);
+
+        document.getElementById('slipBonusRow').classList.toggle('hidden', calc.monthlyBonus <= 0);
+        document.getElementById('slipBonus').textContent = formatINR(calc.monthlyBonus);
+        document.getElementById('slipGross').textContent = formatINR(calc.grossEarned);
+
+        const capLabel = s.epfCapMode === '25000' ? '₹25,000 New 2026 Cap' : s.epfCapMode === '15000' ? '₹15,000 Old Cap' : 'Actual Earned Basic';
+        document.getElementById('slipEpfMeta').textContent = s.epfEnabled ? `${s.epfRate}% (${capLabel})` : 'Turned OFF (Selective)';
+        document.getElementById('slipEpfAmount').textContent = `-${formatINR(calc.epfDeduction)}`;
+
+        let esiMeta = 'Turned OFF (Selective)';
+        if (s.esiEnabled) {
+          esiMeta = calc.esiEligible ? `${s.esiRate}% on Gross + OT (≤ ${formatINR(calc.esiCeiling)}, rounded up)` : `Not applicable (> ${formatINR(calc.esiCeiling)})`;
+        }
+        document.getElementById('slipEsiMeta').textContent = esiMeta;
+        document.getElementById('slipEsiAmount').textContent = `-${formatINR(calc.esiDeduction)}`;
+
+        document.getElementById('slipCanteenRow').classList.toggle('hidden', s.canteenPerDay <= 0);
+        document.getElementById('slipCanteenMeta').textContent = `${calc.daysWorkedForCanteen} days × ${formatINR(s.canteenPerDay)}`;
+        document.getElementById('slipCanteenAmount').textContent = `-${formatINR(calc.canteenDeduction)}`;
+
+        document.getElementById('slipTotalDeductions').textContent = `-${formatINR(calc.totalDeductions)}`;
+        document.getElementById('slipNetSalary').textContent = formatINR(calc.netSalary);
+
+        document.getElementById('infoEmpEpf').textContent = formatINR(calc.empEpf);
+        document.getElementById('infoEmpEps').textContent = formatINR(calc.empEps);
+        document.getElementById('infoEmpEdli').textContent = formatINR(calc.empEdli);
+        document.getElementById('infoEmpEsi').textContent = formatINR(calc.empEsi);
+      }
+
+      function renderSettings() {
+        const s = state.settings;
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = v;
+        };
+        setVal('inputMonthlySalary', s.monthlySalary);
+        setVal('inputWorkingDays', s.workingDays);
+        setVal('inputShiftHours', s.shiftHours);
+        setVal('inputCustomOtRate', s.customOtRate);
+        setVal('inputBonus', s.monthlyBonus);
+        setVal('inputCanteen', s.canteenPerDay);
+        setVal('inputEpfRate', s.epfRate);
+        setVal('inputEsiRate', s.esiRate);
+
+        document.querySelectorAll('.wdays-chip').forEach((b) => {
+          b.className = Number(b.getAttribute('data-wdays')) === Number(s.workingDays) ? 'wdays-chip chip-btn active-emerald' : 'wdays-chip chip-btn';
+        });
+        document.querySelectorAll('.otmode-btn').forEach((b) => {
+          b.className = b.getAttribute('data-otmode') === s.otMode ? 'otmode-btn chip-btn active-indigo' : 'otmode-btn chip-btn';
+        });
+        document.getElementById('customOtRateWrap').classList.toggle('hidden', s.otMode !== 'custom');
+
+        document.getElementById('toggleEpf').checked = !!s.epfEnabled;
+        document.getElementById('epfConfigPanel').classList.toggle('hidden', !s.epfEnabled);
+        document.querySelectorAll('.epfcap-btn').forEach((b) => {
+          b.className = b.getAttribute('data-epfcap') === s.epfCapMode ? 'epfcap-btn opt-card-btn active' : 'epfcap-btn opt-card-btn';
+        });
+
+        document.getElementById('toggleEsi').checked = !!s.esiEnabled;
+        document.getElementById('toggleEsiForce').checked = !!s.esiForceApply;
+        document.getElementById('esiConfigPanel').classList.toggle('hidden', !s.esiEnabled);
+        document.querySelectorAll('.esicat-btn').forEach((b) => {
+          b.className = b.getAttribute('data-esicat') === s.esiCategory ? 'esicat-btn chip-btn active-emerald' : 'esicat-btn chip-btn';
+        });
+      }
+
+      function renderTabs() {
+        ['calendar', 'payslip', 'settings'].forEach((t) => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', state.activeTab !== t);
+        });
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.className = b.getAttribute('data-tab') === state.activeTab ? 'nav-btn active' : 'nav-btn';
+        });
+      }
+
+      function openDayModal(day) {
+        editingDay = day;
+        const { year, month } = parseMonthKey(state.currentMonth);
+        const rec = getMonthRecords(state.currentMonth)[day] || { status: 'present', otHours: 0, note: '' };
+        const calc = calculateMonth(state.currentMonth);
+        modalSelectedStatus = rec.status === 'none' ? 'present' : rec.status;
+        document.getElementById('modalDateTitle').textContent = `${day} ${MONTH_SHORT[month]} ${year}`;
+        document.getElementById('modalOtRateHint').textContent = `OT Rate: ${formatINR(calc.otHourlyRate)}/hr`;
+        document.getElementById('modalOtInput').value = rec.otHours || '';
+        document.getElementById('modalNoteInput').value = rec.note || '';
+        updateStatusBtns();
+        document.getElementById('dayModal').classList.remove('hidden');
+      }
+
+      function closeDayModal() {
+        document.getElementById('dayModal').classList.add('hidden');
+        editingDay = null;
+      }
+
+      function updateStatusBtns() {
+        document.querySelectorAll('.status-btn').forEach((b) => {
+          const st = b.getAttribute('data-status');
+          b.className = st === modalSelectedStatus ? `status-btn active-${st}` : 'status-btn';
+        });
+      }
+
+      function buildSummaryText() {
+        const calc = calculateMonth(state.currentMonth);
+        const { year, month } = parseMonthKey(state.currentMonth);
+        const lines = [
+          `*My Salary — ${MONTH_NAMES[month]} ${year}*`,
+          `-------------------------`,
+          `Base Salary: ${formatINR(calc.monthlySalary)} (${calc.workingDays}d)`,
+          `Present: ${calc.effectivePresentDays} days (P:${calc.fullPresent}, H:${calc.halfDays}, A:${calc.absentDays})`,
+          `Earned Base: ${formatINR(calc.earnedBase)}`,
+          `Overtime: ${calc.totalOtHours} hrs (${formatINR(calc.totalOtPay)})`
+        ];
+        if (calc.monthlyBonus > 0) lines.push(`Bonus: ${formatINR(calc.monthlyBonus)}`);
+        lines.push(`Gross Total: ${formatINR(calc.grossEarned)}`);
+        lines.push(`-------------------------`);
+        if (state.settings.epfEnabled) lines.push(`EPF (${state.settings.epfRate}%): -${formatINR(calc.epfDeduction)}`);
+        if (state.settings.esiEnabled) lines.push(`ESI (${state.settings.esiRate}%): -${formatINR(calc.esiDeduction)}`);
+        if (calc.canteenDeduction > 0) lines.push(`Canteen: -${formatINR(calc.canteenDeduction)}`);
+        lines.push(`Total Deductions: -${formatINR(calc.totalDeductions)}`);
+        lines.push(`-------------------------`);
+        lines.push(`*Net In-Hand: ${formatINR(calc.netSalary)}*`);
+        return lines.join('\n');
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Salary summary copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Salary summary copied!'); } catch (e) { showToast('Copy failed'); }
+        document.body.removeChild(ta);
+      }
+
+      // Events
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.activeTab = b.getAttribute('data-tab'); saveState(); renderTabs(); });
+      });
+
+      function shiftMonth(delta) {
+        const { year, month } = parseMonthKey(state.currentMonth);
+        const d = new Date(year, month + delta, 1);
+        state.currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        saveState();
+        renderAll();
+      }
+      document.getElementById('prevMonthBtn').addEventListener('click', () => shiftMonth(-1));
+      document.getElementById('nextMonthBtn').addEventListener('click', () => shiftMonth(1));
+
+      document.getElementById('quickToggleEpf').addEventListener('click', () => {
+        state.settings.epfEnabled = !state.settings.epfEnabled;
+        saveState(); renderAll();
+        showToast(state.settings.epfEnabled ? 'EPF Enabled' : 'EPF Disabled');
+      });
+      document.getElementById('quickToggleEsi').addEventListener('click', () => {
+        state.settings.esiEnabled = !state.settings.esiEnabled;
+        saveState(); renderAll();
+        showToast(state.settings.esiEnabled ? 'ESI Enabled' : 'ESI Disabled');
+      });
+
+      document.getElementById('calendarGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-day]');
+        if (btn) openDayModal(parseInt(btn.getAttribute('data-day'), 10));
+      });
+
+      document.getElementById('btnMarkToday').addEventListener('click', () => {
+        const now = new Date();
+        const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        state.currentMonth = key;
+        const recs = getMonthRecords(key);
+        const d = now.getDate();
+        recs[d] = Object.assign({ status: 'present', otHours: 0, note: '' }, recs[d], { status: 'present' });
+        saveState(); renderAll();
+        showToast(`Marked ${d} ${MONTH_SHORT[now.getMonth()]} Present`);
+      });
+
+      document.getElementById('btnAutoFill').addEventListener('click', () => {
+        const { year, month } = parseMonthKey(state.currentMonth);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const now = new Date();
+        const limit = (now.getFullYear() === year && now.getMonth() === month) ? now.getDate() : daysInMonth;
+        const recs = getMonthRecords(state.currentMonth);
+        let filled = 0;
+        for (let d = 1; d <= limit; d++) {
+          if (new Date(year, month, d).getDay() !== 0 && (!recs[d] || recs[d].status === 'none')) {
+            recs[d] = { status: 'present', otHours: 0, note: '' };
+            filled++;
+          }
+        }
+        saveState(); renderAll();
+        showToast(filled > 0 ? `Marked ${filled} days Present` : 'Already filled');
+      });
+
+      document.getElementById('btnClearMonth').addEventListener('click', () => {
+        const { year, month } = parseMonthKey(state.currentMonth);
+        document.getElementById('confirmModalText').textContent = `${MONTH_NAMES[month]} ${year} ki saari entries delete ho jayengi.`;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCancelClear').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
+      document.getElementById('btnConfirmClear').addEventListener('click', () => {
+        state.records[state.currentMonth] = {};
+        saveState();
+        document.getElementById('confirmModal').classList.add('hidden');
+        renderAll();
+        showToast('Month cleared');
+      });
+
+      document.getElementById('btnCloseDayModal').addEventListener('click', closeDayModal);
+      document.getElementById('dayModal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('dayModal')) closeDayModal();
+      });
+      document.querySelectorAll('.status-btn').forEach((b) => {
+        b.addEventListener('click', () => { modalSelectedStatus = b.getAttribute('data-status'); updateStatusBtns(); });
+      });
+      document.querySelectorAll('.ot-chip').forEach((b) => {
+        b.addEventListener('click', () => { document.getElementById('modalOtInput').value = b.getAttribute('data-otchip'); });
+      });
+      document.getElementById('btnSaveDay').addEventListener('click', () => {
+        if (!editingDay) return;
+        const recs = getMonthRecords(state.currentMonth);
+        const ot = Math.max(0, Math.min(24, parseFloat(document.getElementById('modalOtInput').value) || 0));
+        const note = String(document.getElementById('modalNoteInput').value || '').trim();
+        if (modalSelectedStatus === 'none' && ot === 0 && !note) delete recs[editingDay];
+        else recs[editingDay] = { status: modalSelectedStatus, otHours: ot, note: note };
+        saveState(); closeDayModal(); renderAll();
+        showToast('Attendance updated');
+      });
+
+      document.getElementById('btnCopySummary').addEventListener('click', () => copyText(buildSummaryText()));
+      document.getElementById('btnWhatsappShare').addEventListener('click', () => {
+        window.open(`https://wa.me/?text=${encodeURIComponent(buildSummaryText())}`, '_blank', 'noopener,noreferrer');
+      });
+
+      const bindNum = (id, key, minV = 0) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          state.settings[key] = Number.isFinite(v) ? Math.max(minV, v) : minV;
+          saveState(); renderAll();
+        });
+      };
+      bindNum('inputMonthlySalary', 'monthlySalary', 0);
+      bindNum('inputWorkingDays', 'workingDays', 1);
+      bindNum('inputShiftHours', 'shiftHours', 1);
+      bindNum('inputCustomOtRate', 'customOtRate', 0);
+      bindNum('inputBonus', 'monthlyBonus', 0);
+      bindNum('inputCanteen', 'canteenPerDay', 0);
+      bindNum('inputEpfRate', 'epfRate', 0);
+      bindNum('inputEsiRate', 'esiRate', 0);
+
+      document.querySelectorAll('.wdays-chip').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.settings.workingDays = Number(b.getAttribute('data-wdays')) || 26;
+          document.getElementById('inputWorkingDays').value = state.settings.workingDays;
+          saveState(); renderAll();
+        });
+      });
+      document.querySelectorAll('.otmode-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.settings.otMode = b.getAttribute('data-otmode'); saveState(); renderAll(); });
+      });
+      document.getElementById('toggleEpf').addEventListener('change', (e) => { state.settings.epfEnabled = e.target.checked; saveState(); renderAll(); });
+      document.querySelectorAll('.epfcap-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.settings.epfCapMode = b.getAttribute('data-epfcap'); saveState(); renderAll(); });
+      });
+      document.getElementById('toggleEsi').addEventListener('change', (e) => { state.settings.esiEnabled = e.target.checked; saveState(); renderAll(); });
+      document.querySelectorAll('.esicat-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.settings.esiCategory = b.getAttribute('data-esicat'); saveState(); renderAll(); });
+      });
+      document.getElementById('toggleEsiForce').addEventListener('change', (e) => { state.settings.esiForceApply = e.target.checked; saveState(); renderAll(); });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `my-salary-backup-${state.currentMonth}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON downloaded');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (!parsed || typeof parsed !== 'object' || !parsed.settings) { showToast('Invalid backup file'); return; }
+            state = {
+              activeTab: 'calendar',
+              currentMonth: parsed.currentMonth || getDefaultMonthKey(),
+              settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings),
+              records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {}
+            };
+            saveState(); renderAll();
+            showToast('Backup restored!');
+          } catch (err) { showToast('Could not read JSON'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
